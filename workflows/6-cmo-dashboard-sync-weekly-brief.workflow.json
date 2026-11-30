@@ -1,0 +1,522 @@
+{
+  "id": "MKADashboard0001",
+  "name": "Marketing Agents: 6 CMO Dashboard Sync & Weekly Brief",
+  "active": false,
+  "versionId": "76a2d0da-28fa-52ac-902a-eb84e8fe1e57",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## CMO dashboard sync & weekly brief\nEvery 15 minutes, open incidents, recommendations and channel health per client are pushed to the agency's CMO dashboard through the client data platform API. Monday 07:00, each client gets a weekly brief: the numbers are computed in code, Claude writes the narrative, and the account lead approves it before it is published.",
+        "width": 900,
+        "height": 190
+      },
+      "id": "12c784db-8b9e-54a8-a71a-9e8c2d9fff5e",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "1a2efbe7-6b4d-5426-8f75-bdaf5d116026",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT client_id, count(*) FILTER (WHERE status = 'open') AS open_incidents, max(severity) FILTER (WHERE status = 'open') AS worst, json_agg(json_build_object('id', id, 'rule', rule, 'channel', channel, 'severity', severity, 'action', recommended_action, 'status', status, 'opened_at', opened_at) ORDER BY opened_at DESC) FILTER (WHERE opened_at > now() - interval '7 days') AS recent FROM incidents GROUP BY client_id",
+        "options": {}
+      },
+      "id": "eed182e3-6cde-5ca8-806c-e4d63f4c34c0",
+      "name": "Postgres: status by client",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        230,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CDP_API_URL }}/dashboard/agent-status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ client_id: $json.client_id, open_incidents: $json.open_incidents, worst_severity: $json.worst, recent: $json.recent, updated_at: $now.toISO() }) }}"
+      },
+      "id": "e44fe99d-348d-5016-ba58-d9daf21bcb86",
+      "name": "CDP: push agent status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        460,
+        -200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "bdb5828d-250e-5eda-ab5f-be5eb3727c3f",
+      "name": "Mondays 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aaf56e1c-15b4-5ea5-91b0-4dab2c9a37e3",
+              "leftValue": "={{ $env.MARKETING_AGENTS_PAUSED === 'true' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10226df1-7e2f-5c8c-b637-e48d7af9cb35",
+      "name": "Kill switch: agents paused?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        230,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "58c9cdb1-1109-58e9-8d2a-a372864cb04b",
+      "name": "Paused: skip brief",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT s.client_id, c.name AS client, c.account_manager, sum(s.spend) FILTER (WHERE s.taken_at > now() - interval '7 days') AS spend_7, sum(s.spend) FILTER (WHERE s.taken_at <= now() - interval '7 days') AS spend_prev, sum(s.leads) FILTER (WHERE s.taken_at > now() - interval '7 days') AS leads_7, sum(s.leads) FILTER (WHERE s.taken_at <= now() - interval '7 days') AS leads_prev, (SELECT json_agg(i) FROM incidents i WHERE i.client_id = s.client_id AND i.opened_at > now() - interval '7 days') AS incidents FROM snapshots s JOIN clients c ON c.id = s.client_id WHERE s.taken_at > now() - interval '14 days' GROUP BY s.client_id, c.name, c.account_manager",
+        "options": {}
+      },
+      "id": "577a3a7a-a6b2-5c86-9ea4-34579ed32eed",
+      "name": "Postgres: week by client",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => { const j = i.json, pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;\n  return { json: { ...j, spend_change_pct: pct(j.spend_7, j.spend_prev), leads_change_pct: pct(j.leads_7, j.leads_prev),\n    cpl_7: j.leads_7 ? +(j.spend_7 / j.leads_7).toFixed(2) : null, incidents: j.incidents || [], case_ref: 'brief-' + j.client_id } }; });"
+      },
+      "id": "bde43e18-4586-5483-b529-6c4b02b5cac3",
+      "name": "Week-over-week maths",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a weekly marketing brief for the client meeting (max 15 lines): headline result, spend and leads vs last week, cost per lead, what went wrong this week and what was done (from incidents), and three recommended priorities. Use only these numbers; say 'not tracked' when missing.\n{{ JSON.stringify($json) }}"
+      },
+      "id": "72e53dbb-918b-5001-9f80-d958fcf5945a",
+      "name": "Write weekly CMO brief",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        920,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-opus-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "ce074bba-2eeb-54f4-b8eb-cf352906a4f3",
+      "name": "Claude Opus (brief)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        920,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-briefs",
+          "mode": "name"
+        },
+        "message": "=*Weekly brief: {{ $('Week-over-week maths').item.json.client }}*\n{{ $json.text }}\nApprove = publish to the CMO dashboard.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Reject"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 24,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "fe04c6de-2ba9-55fb-bf09-7e6b7ae8b64a",
+      "name": "Gate: account lead approves brief",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1260,
+        220
+      ],
+      "webhookId": "1b5e2b52-e9ad-5e10-9a35-22b365b39e30"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd82fce0-dc69-583a-8caf-23a1bd21230c",
+              "leftValue": "={{ $json.data?.approved === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9323c826-0e9d-5382-8a6b-1f271d30e609",
+      "name": "Gate: account lead approves brief: approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1490,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CDP_API_URL }}/dashboard/briefs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ client_id: $('Week-over-week maths').item.json.client_id, week_of: $today.toISODate(), body: $('Write weekly CMO brief').item.json.text }) }}"
+      },
+      "id": "f5b9ab3d-fbda-5bf3-b71d-0270a4845c9b",
+      "name": "CDP: publish brief to dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1720,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-briefs",
+          "mode": "name"
+        },
+        "text": "=Brief for {{ $('Week-over-week maths').item.json.client }} not approved; not published.",
+        "otherOptions": {}
+      },
+      "id": "c871edb3-094b-55f9-b142-52d34dc52c36",
+      "name": "Slack: brief held",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1720,
+        320
+      ],
+      "webhookId": "c93eeeae-13fc-5c55-af24-d3a1ef82df0d"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audit_log (case_ref, stage, actor, detail, created_at) VALUES ($1, $2, $3, $4::jsonb, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.case_ref || $json.incident_id || $json.message_hash, 'dashboard_brief', 'automation', JSON.stringify($json.audit || {})] }}"
+        }
+      },
+      "id": "85e5b1ba-12df-59a8-9007-c6534e14eebf",
+      "name": "Audit: dashboard + brief",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1950,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Claude Opus (brief)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write weekly CMO brief",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: account lead approves brief": {
+      "main": [
+        [
+          {
+            "node": "Gate: account lead approves brief: approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Postgres: status by client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: status by client": {
+      "main": [
+        [
+          {
+            "node": "CDP: push agent status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: push agent status": {
+      "main": [
+        [
+          {
+            "node": "Audit: dashboard + brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mondays 07:00": {
+      "main": [
+        [
+          {
+            "node": "Kill switch: agents paused?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kill switch: agents paused?": {
+      "main": [
+        [
+          {
+            "node": "Paused: skip brief",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Postgres: week by client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: week by client": {
+      "main": [
+        [
+          {
+            "node": "Week-over-week maths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Week-over-week maths": {
+      "main": [
+        [
+          {
+            "node": "Write weekly CMO brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write weekly CMO brief": {
+      "main": [
+        [
+          {
+            "node": "Gate: account lead approves brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: account lead approves brief: approved?": {
+      "main": [
+        [
+          {
+            "node": "CDP: publish brief to dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: brief held",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: publish brief to dashboard": {
+      "main": [
+        [
+          {
+            "node": "Audit: dashboard + brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: brief held": {
+      "main": [
+        [
+          {
+            "node": "Audit: dashboard + brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paused: skip brief": {
+      "main": [
+        [
+          {
+            "node": "Audit: dashboard + brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "MKAErrorHandler1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "Marketing Agents Autopilot"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "MKAErrorHandler1",
+  "name": "Marketing Agents: 8 Error Handler",
+  "active": false,
+  "versionId": "d3773ecf-fe8b-5f8b-93a7-621433d9605c",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Error handler\nError workflow for the other seven: Slack alert with the failing node and an execution link, plus an audit row. A failing monitor is itself an incident: silence is never treated as 'all good'.",
+        "width": 680,
+        "height": 160
+      },
+      "id": "19f803bb-ab6c-51a3-be98-e568c0a9f594",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a8ad650f-740b-5488-aaa3-9842c7c114d4",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e=$json; return [{json:{workflow:e.workflow?.name,node:e.execution?.lastNodeExecuted,message:(e.execution?.error?.message||'Unknown').slice(0,500),url:e.execution?.url,case_ref:e.execution?.id,audit:{error:e.execution?.error?.message}}}];"
+      },
+      "id": "1a6d5048-7aed-5374-bcbe-3520df52309d",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-automation",
+          "mode": "name"
+        },
+        "text": "=:x: *{{ $json.workflow }}* failed at *{{ $json.node }}*: {{ $json.message }}\n<{{ $json.url }}|Open execution>",
+        "otherOptions": {}
+      },
+      "id": "aa248d54-f32e-545e-b77c-73376316f81b",
+      "name": "Slack: #cmo-automation",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        -100
+      ],
+      "webhookId": "28b36c4c-786c-5188-aeed-ed98a494d138"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audit_log (case_ref, stage, actor, detail, created_at) VALUES ($1, $2, $3, $4::jsonb, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.case_ref || $json.incident_id || $json.message_hash, 'error', 'automation', JSON.stringify($json.audit || {})] }}"
+        }
+      },
+      "id": "96c1535b-77c9-5260-8b34-ffaae4bf8f67",
+      "name": "Audit: error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Slack: #cmo-automation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit: error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "Marketing Agents Autopilot"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="262" viewBox="0 0 1500 262" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="1500" height="262" fill="#ffffff"/><text x="24" y="36" font-size="22" font-weight="700" fill="#0f172a">7 False-Alarm Feedback &amp; Threshold Tuning</text><text x="24" y="60" font-size="13" fill="#475569">Marketing Agents Autopilot · workflow architecture · id MKATuning0000001</text><rect x="24" y="84" width="269" height="101" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+<rect x="24" y="84" width="269" height="30" rx="10" fill="#2563EB"/><rect x="24" y="104" width="269" height="10" fill="#2563EB"/>
+<text x="36" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Inputs</text>
+<text x="36" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Webhook: Feedback (dashboard /</text>
+<text x="36" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  Slack)</text>
+<text x="36" y="168" font-size="13" fill="#1f2937" xml:space="preserve">• Schedule: Sundays 18:00</text>
+<rect x="319" y="84" width="269" height="101" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+<rect x="319" y="84" width="269" height="30" rx="10" fill="#8B5CF6"/><rect x="319" y="104" width="269" height="10" fill="#8B5CF6"/>
+<text x="331" y="104" font-size="14" font-weight="700" fill="#FFFFFF">AI (Claude)</text>
+<text x="331" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Explain proposed changes (LLM</text>
+<text x="331" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  chain)</text>
+<text x="331" y="168" font-size="13" fill="#1f2937" xml:space="preserve">• Model: claude-haiku-5-5</text>
+<rect x="614" y="84" width="269" height="118" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+<rect x="614" y="84" width="269" height="30" rx="10" fill="#EF4444"/><rect x="614" y="104" width="269" height="10" fill="#EF4444"/>
+<text x="626" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Human gates</text>
+<text x="626" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Threshold change (maker)</text>
+<text x="626" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  (#cmo-tuning)</text>
+<text x="626" y="168" font-size="13" fill="#1f2937" xml:space="preserve">• Threshold change (checker)</text>
+<text x="626" y="185" font-size="13" fill="#1f2937" xml:space="preserve">  (#cmo-leads)</text>
+<rect x="909" y="84" width="269" height="84" rx="10" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.5"/>
+<rect x="909" y="84" width="269" height="30" rx="10" fill="#06B6D4"/><rect x="909" y="104" width="269" height="10" fill="#06B6D4"/>
+<text x="921" y="104" font-size="14" font-weight="700" fill="#0B1220">Systems</text>
+<text x="921" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Postgres: snapshots, thresholds,</text>
+<text x="921" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  incidents, feedback, audit ×3</text>
+<rect x="1204" y="84" width="269" height="84" rx="10" fill="#F8FAFC" stroke="#E5E7EB" stroke-width="1.5"/>
+<rect x="1204" y="84" width="269" height="30" rx="10" fill="#1F2937"/><rect x="1204" y="104" width="269" height="10" fill="#1F2937"/>
+<text x="1216" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Outputs &amp; audit</text>
+<text x="1216" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Slack notification ×2</text>
+<text x="1216" y="151" font-size="13" fill="#1f2937" xml:space="preserve">• Audit log (Postgres)</text>
+<path d="M293,130 C306.0,130 306.0,130 319,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M588,130 C601.0,130 601.0,130 614,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M883,130 C896.0,130 896.0,130 909,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1178,130 C1191.0,130 1191.0,130 1204,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="24" y="240" font-size="12" fill="#64748b">17 nodes · 5 deterministic rule / routing / mapping nodes not shown · 2 human gates · Slack approvals time out to &#x27;not approved&#x27; (fail-closed)</text></svg>

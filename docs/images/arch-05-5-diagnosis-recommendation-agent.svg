@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="330" viewBox="0 0 1500 330" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="1500" height="330" fill="#ffffff"/><text x="24" y="36" font-size="22" font-weight="700" fill="#0f172a">5 Diagnosis &amp; Recommendation Agent</text><text x="24" y="60" font-size="13" fill="#475569">Marketing Agents Autopilot · workflow architecture · id MKADiagnosis0001</text><rect x="24" y="84" width="220" height="67" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+<rect x="24" y="84" width="220" height="30" rx="10" fill="#2563EB"/><rect x="24" y="104" width="220" height="10" fill="#2563EB"/>
+<text x="36" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Inputs</text>
+<text x="36" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Called by workflow</text>
+<rect x="270" y="84" width="220" height="118" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+<rect x="270" y="84" width="220" height="30" rx="10" fill="#F59E0B"/><rect x="270" y="104" width="220" height="10" fill="#F59E0B"/>
+<text x="282" y="104" font-size="14" font-weight="700" fill="#0B1220">Guardrails</text>
+<text x="282" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Kill switch: agents paused?</text>
+<text x="282" y="151" font-size="13" fill="#1f2937" xml:space="preserve">• Redact + injection check</text>
+<text x="282" y="168" font-size="13" fill="#1f2937" xml:space="preserve">• Injection suspected?</text>
+<text x="282" y="185" font-size="13" fill="#1f2937" xml:space="preserve">• Validate recommendation</text>
+<rect x="516" y="84" width="220" height="186" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+<rect x="516" y="84" width="220" height="30" rx="10" fill="#8B5CF6"/><rect x="516" y="104" width="220" height="10" fill="#8B5CF6"/>
+<text x="528" y="104" font-size="14" font-weight="700" fill="#FFFFFF">AI (Claude)</text>
+<text x="528" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Diagnose + recommend (AI</text>
+<text x="528" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  agent)</text>
+<text x="528" y="168" font-size="13" fill="#1f2937" xml:space="preserve">• tool: spend + leads history</text>
+<text x="528" y="185" font-size="13" fill="#1f2937" xml:space="preserve">• tool: changelog</text>
+<text x="528" y="202" font-size="13" fill="#1f2937" xml:space="preserve">• tool: Google Ads change</text>
+<text x="528" y="219" font-size="13" fill="#1f2937" xml:space="preserve">  history</text>
+<text x="528" y="236" font-size="13" fill="#1f2937" xml:space="preserve">• tool: Search Console pages</text>
+<text x="528" y="253" font-size="13" fill="#1f2937" xml:space="preserve">• Model: claude-opus-5-5</text>
+<rect x="762" y="84" width="220" height="84" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+<rect x="762" y="84" width="220" height="30" rx="10" fill="#EF4444"/><rect x="762" y="104" width="220" height="10" fill="#EF4444"/>
+<text x="774" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Human gates</text>
+<text x="774" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Account manager approves</text>
+<text x="774" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  (#cmo-alerts)</text>
+<rect x="1008" y="84" width="220" height="135" rx="10" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.5"/>
+<rect x="1008" y="84" width="220" height="30" rx="10" fill="#06B6D4"/><rect x="1008" y="104" width="220" height="10" fill="#06B6D4"/>
+<text x="1020" y="104" font-size="14" font-weight="700" fill="#0B1220">Systems</text>
+<text x="1020" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Postgres: snapshots,</text>
+<text x="1020" y="151" font-size="13" fill="#1f2937" xml:space="preserve">  thresholds, incidents,</text>
+<text x="1020" y="168" font-size="13" fill="#1f2937" xml:space="preserve">  feedback, audit ×4</text>
+<text x="1020" y="185" font-size="13" fill="#1f2937" xml:space="preserve">• Client data platform API</text>
+<text x="1020" y="202" font-size="13" fill="#1f2937" xml:space="preserve">  (CMO dashboard)</text>
+<rect x="1254" y="84" width="220" height="84" rx="10" fill="#F8FAFC" stroke="#E5E7EB" stroke-width="1.5"/>
+<rect x="1254" y="84" width="220" height="30" rx="10" fill="#1F2937"/><rect x="1254" y="104" width="220" height="10" fill="#1F2937"/>
+<text x="1266" y="104" font-size="14" font-weight="700" fill="#FFFFFF">Outputs &amp; audit</text>
+<text x="1266" y="134" font-size="13" fill="#1f2937" xml:space="preserve">• Slack notification ×2</text>
+<text x="1266" y="151" font-size="13" fill="#1f2937" xml:space="preserve">• Audit log (Postgres)</text>
+<path d="M244,130 C257.0,130 257.0,130 270,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M490,130 C503.0,130 503.0,130 516,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M736,130 C749.0,130 749.0,130 762,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M982,130 C995.0,130 995.0,130 1008,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1228,130 C1241.0,130 1241.0,130 1254,130" fill="none" stroke="#64748b" stroke-width="1.6"  marker-end="url(#ah)"/>
+<text x="24" y="308" font-size="12" fill="#64748b">23 nodes · 2 deterministic rule / routing / mapping nodes not shown · 1 human gate · Slack approvals time out to &#x27;not approved&#x27; (fail-closed)</text></svg>

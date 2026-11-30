@@ -1,0 +1,606 @@
+{
+  "id": "MKASpendLeads001",
+  "name": "Marketing Agents: 1 Spend & Lead-Flow Monitor",
+  "active": false,
+  "versionId": "230ac22e-34f7-59f7-be68-cb734a8bbe30",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Spend & lead-flow monitor (build first)\nEvery 15 minutes, for every active client: today's spend, budgets and leads by source from the client data platform, plus Google Ads campaign metrics. Each snapshot is stored, compared with the client's own baseline for the same weekday and hour, and checked against per-client thresholds. Rules decide; Claude only explains in the diagnosis workflow.",
+        "width": 900,
+        "height": 210
+      },
+      "id": "37380f95-a360-5230-a756-1419b0dc6440",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Rules (code, per-client thresholds)\n- Spend spike vs baseline, budget pacing off\n- Leads drop while spend holds (money burning)\n- Cost per lead jump\n- Stale data -> tracking incident, not a performance alert\n- Persist 2 checks unless critical; planned changes in the changelog suppress expected swings",
+        "width": 640,
+        "height": 230,
+        "color": 7
+      },
+      "id": "332c8017-38f7-54bc-8a48-712f79763a28",
+      "name": "Rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2700,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "9c1671f7-c4b8-579c-8b23-ff41017ce0c2",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aba9182a-95e9-58fe-926c-b7b8d5c8064f",
+              "leftValue": "={{ $env.MARKETING_AGENTS_PAUSED === 'true' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c96ae436-02cd-5093-b043-34cf8a7fcf9a",
+      "name": "Kill switch: agents paused?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fd05703d-ac83-5220-881c-87fefc2f0efc",
+      "name": "Paused: skip run",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CDP_API_URL }}/clients?status=active&fields=id,name,timezone,ads_customer_id,site_url,gsc_site,gbp_location,call_account,ga4_property,account_manager",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "8379b9a4-491d-5395-99d9-ada9d0fe6bf7",
+      "name": "CDP: active clients",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        460,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "clients",
+        "options": {}
+      },
+      "id": "42d6d713-6704-55e5-a63c-cf006f4be0e8",
+      "name": "One item per client",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        690,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CDP_API_URL }}/clients/{{ $json.id }}/metrics?window=today&granularity=hour&include=spend,budget,leads_by_source,last_sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "450af8a8-756a-53d4-a983-fa3f3b4d315b",
+      "name": "CDP: spend, budget + leads today",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        920,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GOOGLE_ADS_API_URL || 'https://googleads.googleapis.com/v18' }}/customers/{{ $('One item per client').item.json.ads_customer_id }}/googleAds:search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: \"SELECT campaign.id, campaign.name, campaign.status, metrics.cost_micros, metrics.clicks, metrics.conversions, campaign_budget.amount_micros FROM campaign WHERE segments.date DURING TODAY\" }) }}"
+      },
+      "id": "7e9661c5-39ac-5e2e-8c11-ee977f546b01",
+      "name": "Google Ads: campaign metrics today",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1150,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// One normalised snapshot per client. Freshness is checked first: stale data is a tracking problem, not a drop.\nconst c = $('One item per client').item.json, m = $('CDP: spend, budget + leads today').item.json, ads = $json.results || [];\nconst spend = ads.reduce((s, r) => s + Number(r.metrics?.costMicros || 0) / 1e6, 0);\nconst budget = ads.reduce((s, r) => s + Number(r.campaignBudget?.amountMicros || 0) / 1e6, 0);\nconst leads = Object.values(m.leads_by_source || {}).reduce((s, n) => s + Number(n), 0);\nconst ageMin = (Date.now() - new Date(m.last_sync || 0)) / 60000;\nreturn [{ json: { client_id: c.id, client: c.name, hour: new Date().getHours(), dow: new Date().getDay(), spend, budget, leads,\n  clicks: ads.reduce((s, r) => s + Number(r.metrics?.clicks || 0), 0), conversions: ads.reduce((s, r) => s + Number(r.metrics?.conversions || 0), 0),\n  leads_by_source: m.leads_by_source || {}, stale: ageMin > Number($env.MAX_DATA_AGE_MIN || 90), data_age_min: Math.round(ageMin) } }];"
+      },
+      "id": "e33c169c-f3a5-587f-bace-00c451b7a8b0",
+      "name": "Build snapshot + freshness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO snapshots (client_id, taken_at, spend, budget, leads, clicks, conversions, detail) VALUES ($1, now(), $2, $3, $4, $5, $6, $7::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [$json.client_id, $json.spend, $json.budget, $json.leads, $json.clicks, $json.conversions, JSON.stringify($json.leads_by_source)] }}"
+        }
+      },
+      "id": "9c2c8a17-85e2-568d-af1e-02b7c155c271",
+      "name": "Postgres: save snapshot",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1610,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT avg(spend) AS spend_base, avg(leads) AS leads_base, avg(NULLIF(spend,0)/NULLIF(leads,0)) AS cpl_base, (SELECT row_to_json(t) FROM thresholds t WHERE t.client_id = $1 AND t.active) AS th FROM snapshots WHERE client_id = $1 AND extract(dow FROM taken_at) = $2 AND extract(hour FROM taken_at) = $3 AND taken_at > now() - interval '8 weeks'",
+        "options": {
+          "queryReplacement": "={{ [$('Build snapshot + freshness').item.json.client_id, $('Build snapshot + freshness').item.json.dow, $('Build snapshot + freshness').item.json.hour] }}"
+        }
+      },
+      "id": "5c9c8c00-c85c-529e-8b8f-6d5b3502e7a8",
+      "name": "Postgres: baseline + thresholds",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CDP_API_URL }}/clients/{{ $('Build snapshot + freshness').item.json.client_id }}/changelog?since={{ $now.minus(48, 'hours').toISO() }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "6c819940-da40-5f79-8e2c-7f4d0abefafc",
+      "name": "CDP: changelog (48 h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2070,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic rules with per-client thresholds (defaults in brackets). Each hit becomes a candidate incident.\nconst s = $('Build snapshot + freshness').item.json, b = $('Postgres: baseline + thresholds').item.json, th = b.th || {};\nconst T = { spike: th.spend_spike_pct ?? 50, drop: th.lead_drop_pct ?? 40, cpl: th.cpl_jump_pct ?? 60, min_spend: th.min_spend ?? 50, min_leads: th.min_leads ?? 3 };\nconst hits = [], base = (k) => Number(b[k] || 0);\nconst add = (rule, channel, severity, metric, observed, expected, subject = '') => hits.push({ client_id: s.client_id, client: s.client, rule, channel, severity, metric, observed, expected, subject, persist_checks: th.persist_checks ?? 2, consecutive_hits: 2 });\nif (s.stale) add('data_stale', 'tracking', 'high', 'data_age_min', s.data_age_min, Number($env.MAX_DATA_AGE_MIN || 90));\nelse {\n  if (s.spend >= T.min_spend && base('spend_base') > 0 && s.spend > base('spend_base') * (1 + T.spike / 100)) add('spend_spike', 'google_ads', s.spend > s.budget * 1.5 ? 'critical' : 'high', 'spend', s.spend, base('spend_base'));\n  if (s.budget > 0 && s.spend > s.budget * 1.2) add('budget_overspend', 'google_ads', 'critical', 'spend_vs_budget', s.spend, s.budget);\n  if (base('leads_base') >= T.min_leads && s.leads < base('leads_base') * (1 - T.drop / 100) && s.spend >= base('spend_base') * 0.8) add('leads_drop_spend_holds', 'crm_leads', 'high', 'leads', s.leads, base('leads_base'));\n  const cpl = s.leads ? s.spend / s.leads : null;\n  if (cpl && base('cpl_base') > 0 && cpl > base('cpl_base') * (1 + T.cpl / 100)) add('cpl_jump', 'google_ads', 'medium', 'cost_per_lead', +cpl.toFixed(2), +base('cpl_base').toFixed(2));\n}\nreturn hits.length ? hits.map(h => ({ json: h })) : [{ json: { rule: null } }];"
+      },
+      "id": "da5a6019-9942-5a5b-b73f-ee706280cb07",
+      "name": "Spend + lead rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT client_id, rule, subject, status, cooldown_until FROM incidents WHERE client_id = $1 AND (status = 'open' OR cooldown_until > now())",
+        "options": {
+          "queryReplacement": "={{ [$('Build snapshot + freshness').item.json.client_id] }}"
+        }
+      },
+      "id": "c3ea5cea-c181-53ee-a7b5-aa7ab86edd7c",
+      "name": "Postgres: open incidents (client)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2530,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Persistence, de-duplication, cooldown and changelog suppression. Only genuinely new incidents leave this node.\nconst cand = $('Spend + lead rules').all().map(i => i.json).filter(c => c.rule);\nconst open = $('Postgres: open incidents (client)').all().map(i => i.json);\nconst changes = ($('CDP: changelog (48 h)').item.json.changes) || [];\nconst out = [];\nfor (const c of cand) {\n  const same = open.find(o => o.client_id === c.client_id && o.rule === c.rule && o.subject === c.subject);\n  if (same && same.status === 'open') continue;                                    // one open incident per issue\n  if (same && same.cooldown_until && new Date(same.cooldown_until) > new Date()) continue;   // acknowledged recently\n  if (c.severity !== 'critical' && (c.consecutive_hits || 1) < (c.persist_checks || 2)) continue;   // must persist\n  const planned = changes.find(ch => ch.client_id === c.client_id && (ch.channel === c.channel || ch.channel === 'all')\n                                     && Date.now() - new Date(ch.changed_at) < 48 * 3600e3);\n  if (planned && c.severity !== 'critical') continue;                              // expected swing after a planned change\n  out.push({ json: { ...c, case_ref: c.client_id + ':' + c.rule + ':' + (c.subject || ''), audit: { rule: c.rule, severity: c.severity } } });\n}\nreturn out.length ? out : [{ json: { none: true, case_ref: 'no-new-incidents' } }];"
+      },
+      "id": "9022224a-d091-55d4-90f8-40bb52f0a949",
+      "name": "Persistence + dedupe + cooldown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fbf36b8a-9c39-53cb-830c-4388f550b55d",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "69341cf3-5315-5670-93bc-2d55af8d88e7",
+      "name": "New incidents?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2990,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO incidents (client_id, channel, rule, subject, severity, metric, observed, expected, status, opened_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'open',now()) RETURNING id, client_id, channel, rule, severity",
+        "options": {
+          "queryReplacement": "={{ [$json.client_id, $json.channel, $json.rule, $json.subject, $json.severity, $json.metric, $json.observed, $json.expected] }}"
+        }
+      },
+      "id": "f81d55ff-e8d2-5f1b-887a-7b091624c8c8",
+      "name": "Postgres: insert incident",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3220,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MKADiagnosis0001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "f86429c7-c95b-5db6-b2a0-639cf04ac7f9",
+      "name": "Diagnose + recommend (agent)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3450,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audit_log (case_ref, stage, actor, detail, created_at) VALUES ($1, $2, $3, $4::jsonb, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.case_ref || $json.incident_id || $json.message_hash, 'spend_leads_check', 'automation', JSON.stringify($json.audit || {})] }}"
+        }
+      },
+      "id": "c90a3a57-f612-5902-b652-165d671ee61f",
+      "name": "Audit: spend_leads_check",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Kill switch: agents paused?": {
+      "main": [
+        [
+          {
+            "node": "Paused: skip run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CDP: active clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: active clients": {
+      "main": [
+        [
+          {
+            "node": "One item per client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persistence + dedupe + cooldown": {
+      "main": [
+        [
+          {
+            "node": "New incidents?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New incidents?": {
+      "main": [
+        [
+          {
+            "node": "Postgres: insert incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit: spend_leads_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: insert incident": {
+      "main": [
+        [
+          {
+            "node": "Diagnose + recommend (agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnose + recommend (agent)": {
+      "main": [
+        [
+          {
+            "node": "Audit: spend_leads_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Kill switch: agents paused?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per client": {
+      "main": [
+        [
+          {
+            "node": "CDP: spend, budget + leads today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: spend, budget + leads today": {
+      "main": [
+        [
+          {
+            "node": "Google Ads: campaign metrics today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Ads: campaign metrics today": {
+      "main": [
+        [
+          {
+            "node": "Build snapshot + freshness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build snapshot + freshness": {
+      "main": [
+        [
+          {
+            "node": "Postgres: save snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: save snapshot": {
+      "main": [
+        [
+          {
+            "node": "Postgres: baseline + thresholds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: baseline + thresholds": {
+      "main": [
+        [
+          {
+            "node": "CDP: changelog (48 h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: changelog (48 h)": {
+      "main": [
+        [
+          {
+            "node": "Spend + lead rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spend + lead rules": {
+      "main": [
+        [
+          {
+            "node": "Postgres: open incidents (client)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: open incidents (client)": {
+      "main": [
+        [
+          {
+            "node": "Persistence + dedupe + cooldown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paused: skip run": {
+      "main": [
+        [
+          {
+            "node": "Audit: spend_leads_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "MKAErrorHandler1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "Marketing Agents Autopilot"
+    }
+  ]
+}

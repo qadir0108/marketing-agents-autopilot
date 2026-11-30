@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105.26315789473685 -315.2631578947368 2240.5263157894738 990.5263157894736" width="2240.5263157894738" height="990.5263157894736" font-family="Segoe UI, Arial, sans-serif"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dee2e6"/></pattern></defs><rect x="-105.26315789473685" y="-315.2631578947368" width="2240.5263157894738" height="990.5263157894736" fill="#F8FAFC"/><rect x="-105.26315789473685" y="-315.2631578947368" width="2240.5263157894738" height="990.5263157894736" fill="url(#dots)"/><path d="M960.0,440 C960.0,380 1070.0,380 1070.0,320" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="960.0" y="432" font-size="10.5" fill="#8B5CF6" text-anchor="middle">model</text>
+<path d="M1360,270.0 C1425.0,270.0 1425.0,270.0 1490,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1481,265.0 L1490,270.0 L1481,275.0 z" fill="#8f99a8"/>
+<path d="M100,-150.0 C165.0,-150.0 165.0,-150.0 230,-150.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M221,-155.0 L230,-150.0 L221,-145.0 z" fill="#8f99a8"/>
+<path d="M330,-150.0 C395.0,-150.0 395.0,-150.0 460,-150.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M451,-155.0 L460,-150.0 L451,-145.0 z" fill="#8f99a8"/>
+<path d="M560,-150.0 C1255.0,-150.0 1255.0,50.0 1950,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1941,45.0 L1950,50.0 L1941,55.0 z" fill="#8f99a8"/>
+<path d="M100,270.0 C165.0,270.0 165.0,270.0 230,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M221,265.0 L230,270.0 L221,275.0 z" fill="#8f99a8"/>
+<path d="M330,253.33333333333334 C395.0,253.33333333333334 395.0,90.0 460,90.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M451,85.0 L460,90.0 L451,95.0 z" fill="#8f99a8"/>
+<text x="336" y="248.33333333333334" font-size="11" fill="#5c6370">true</text>
+<path d="M330,286.6666666666667 C395.0,286.6666666666667 395.0,270.0 460,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M451,265.0 L460,270.0 L451,275.0 z" fill="#8f99a8"/>
+<text x="336" y="281.6666666666667" font-size="11" fill="#5c6370">false</text>
+<path d="M560,270.0 C625.0,270.0 625.0,270.0 690,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M681,265.0 L690,270.0 L681,275.0 z" fill="#8f99a8"/>
+<path d="M790,270.0 C855.0,270.0 855.0,270.0 920,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M911,265.0 L920,270.0 L911,275.0 z" fill="#8f99a8"/>
+<path d="M1220,270.0 C1280,270.0 1200,270.0 1260,270.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1251,265.0 L1260,270.0 L1251,275.0 z" fill="#8f99a8"/>
+<path d="M1590,253.33333333333334 C1655.0,253.33333333333334 1655.0,170.0 1720,170.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1711,165.0 L1720,170.0 L1711,175.0 z" fill="#8f99a8"/>
+<text x="1596" y="248.33333333333334" font-size="11" fill="#5c6370">true</text>
+<path d="M1590,286.6666666666667 C1655.0,286.6666666666667 1655.0,370.0 1720,370.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1711,365.0 L1720,370.0 L1711,375.0 z" fill="#8f99a8"/>
+<text x="1596" y="281.6666666666667" font-size="11" fill="#5c6370">false</text>
+<path d="M1820,170.0 C1885.0,170.0 1885.0,50.0 1950,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1941,45.0 L1950,50.0 L1941,55.0 z" fill="#8f99a8"/>
+<path d="M1820,370.0 C1885.0,370.0 1885.0,50.0 1950,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1941,45.0 L1950,50.0 L1941,55.0 z" fill="#8f99a8"/>
+<path d="M560,90.0 C1255.0,90.0 1255.0,50.0 1950,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1941,45.0 L1950,50.0 L1941,55.0 z" fill="#8f99a8"/>
+<rect x="0" y="-200" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<path d="M2,-160 L-14,-150 L2,-140" fill="#e8590c"/>
+<text x="50.0" y="-143.0" font-size="19" font-weight="700" fill="#e8590c" text-anchor="middle">CRON</text>
+<text x="50.0" y="-78" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Every 15 minutes</text>
+<rect x="230" y="-200" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="280.0" y="-143.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="280.0" y="-78" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Postgres: status by</text>
+<text x="280.0" y="-61" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">client</text>
+<rect x="460" y="-200" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="510.0" y="-143.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="510.0" y="-78" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">CDP: push agent</text>
+<text x="510.0" y="-61" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">status</text>
+<text x="510.0" y="-42" font-size="11.5" fill="#6a737d" text-anchor="middle">POST CDP_API_URL</text>
+<rect x="0" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<path d="M2,260 L-14,270 L2,280" fill="#e8590c"/>
+<text x="50.0" y="277.0" font-size="19" font-weight="700" fill="#e8590c" text-anchor="middle">CRON</text>
+<text x="50.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Mondays 07:00</text>
+<rect x="230" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="280.0" y="277.0" font-size="19" font-weight="700" fill="#2f9e44" text-anchor="middle">IF</text>
+<text x="280.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Kill switch: agents</text>
+<text x="280.0" y="359" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">paused?</text>
+<rect x="460" y="40" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="510.0" y="97.0" font-size="19" font-weight="700" fill="#868e96" text-anchor="middle">NOOP</text>
+<text x="510.0" y="162" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Paused: skip brief</text>
+<rect x="460" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="510.0" y="277.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="510.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Postgres: week by</text>
+<text x="510.0" y="359" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">client</text>
+<rect x="690" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="740.0" y="277.0" font-size="19" font-weight="700" fill="#f08c00" text-anchor="middle">{ }</text>
+<text x="740.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Week-over-week</text>
+<text x="740.0" y="359" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">maths</text>
+<rect x="920" y="220" width="300" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="936" y="250" font-size="13" font-weight="700" fill="#7048e8">LLM</text>
+<text x="936" y="274" font-size="14" font-weight="600" fill="#1f2328">Write weekly CMO brief</text>
+<circle cx="960" cy="480" r="40" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="960" y="486" font-size="15" font-weight="700" fill="#c96442" text-anchor="middle">A\</text>
+<text x="960.0" y="540" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Claude Opus (brief)</text>
+<text x="960.0" y="559" font-size="11.5" fill="#6a737d" text-anchor="middle">claude-opus-5-5</text>
+<rect x="1260" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#EF4444" stroke-width="3"/>
+<text x="1310.0" y="277.0" font-size="15" font-weight="700" fill="#4a154b" text-anchor="middle">SLACK</text>
+<rect x="1330" y="208" width="42" height="20" rx="10" fill="#EF4444"/><text x="1351" y="223" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">GATE</text>
+<text x="1310.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Gate: account lead</text>
+<text x="1310.0" y="359" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">approves brief</text>
+<text x="1310.0" y="378" font-size="11.5" fill="#6a737d" text-anchor="middle">send and wait: approval</text>
+<rect x="1490" y="220" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1540.0" y="277.0" font-size="19" font-weight="700" fill="#2f9e44" text-anchor="middle">IF</text>
+<text x="1540.0" y="342" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Gate: account lead</text>
+<text x="1540.0" y="359" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">approves brief:</text>
+<text x="1540.0" y="376" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">approved?</text>
+<rect x="1720" y="120" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1770.0" y="177.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="1770.0" y="242" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">CDP: publish brief</text>
+<text x="1770.0" y="259" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">to dashboard</text>
+<text x="1770.0" y="278" font-size="11.5" fill="#6a737d" text-anchor="middle">POST CDP_API_URL</text>
+<rect x="1720" y="320" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1770.0" y="377.0" font-size="15" font-weight="700" fill="#4a154b" text-anchor="middle">SLACK</text>
+<text x="1770.0" y="442" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Slack: brief held</text>
+<text x="1770.0" y="461" font-size="11.5" fill="#6a737d" text-anchor="middle">post: message</text>
+<rect x="1950" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="2000.0" y="57.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="2000.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Audit: dashboard +</text>
+<text x="2000.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">brief</text><circle cx="-10.18421052631579" cy="-210.18421052631578" r="22.63157894736842" fill="#2563EB" stroke="#ffffff" stroke-width="3.8"/><text x="-10.18421052631579" y="-200.8" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><circle cx="-10.18421052631579" cy="209.81578947368422" r="22.63157894736842" fill="#2563EB" stroke="#ffffff" stroke-width="3.8"/><text x="-10.18421052631579" y="219.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text><circle cx="219.81578947368422" cy="-210.18421052631578" r="22.63157894736842" fill="#06B6D4" stroke="#ffffff" stroke-width="3.8"/><text x="219.81578947368422" y="-200.8" font-size="26.0" font-weight="700" fill="#0B1220" text-anchor="middle">3</text><circle cx="219.81578947368422" cy="209.81578947368422" r="22.63157894736842" fill="#F59E0B" stroke="#ffffff" stroke-width="3.8"/><text x="219.81578947368422" y="219.2" font-size="26.0" font-weight="700" fill="#0B1220" text-anchor="middle">4</text><circle cx="449.8157894736842" cy="-210.18421052631578" r="22.63157894736842" fill="#06B6D4" stroke="#ffffff" stroke-width="3.8"/><text x="449.8157894736842" y="-200.8" font-size="26.0" font-weight="700" fill="#0B1220" text-anchor="middle">5</text><circle cx="449.8157894736842" cy="29.815789473684212" r="22.63157894736842" fill="#6B7280" stroke="#ffffff" stroke-width="3.8"/><text x="449.8157894736842" y="39.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text><circle cx="449.8157894736842" cy="209.81578947368422" r="22.63157894736842" fill="#06B6D4" stroke="#ffffff" stroke-width="3.8"/><text x="449.8157894736842" y="219.2" font-size="26.0" font-weight="700" fill="#0B1220" text-anchor="middle">7</text><circle cx="679.8157894736842" cy="209.81578947368422" r="22.63157894736842" fill="#6B7280" stroke="#ffffff" stroke-width="3.8"/><text x="679.8157894736842" y="219.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text><circle cx="909.8157894736842" cy="209.81578947368422" r="22.63157894736842" fill="#8B5CF6" stroke="#ffffff" stroke-width="3.8"/><text x="909.8157894736842" y="219.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">9</text><circle cx="909.8157894736842" cy="429.8157894736842" r="22.63157894736842" fill="#8B5CF6" stroke="#ffffff" stroke-width="3.8"/><text x="909.8157894736842" y="439.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">10</text><circle cx="1249.8157894736842" cy="209.81578947368422" r="22.63157894736842" fill="#EF4444" stroke="#ffffff" stroke-width="3.8"/><text x="1249.8157894736842" y="219.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">11</text><circle cx="1479.8157894736842" cy="209.81578947368422" r="22.63157894736842" fill="#EF4444" stroke="#ffffff" stroke-width="3.8"/><text x="1479.8157894736842" y="219.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">12</text><circle cx="1709.8157894736842" cy="109.8157894736842" r="22.63157894736842" fill="#06B6D4" stroke="#ffffff" stroke-width="3.8"/><text x="1709.8157894736842" y="119.2" font-size="26.0" font-weight="700" fill="#0B1220" text-anchor="middle">13</text><circle cx="1709.8157894736842" cy="309.8157894736842" r="22.63157894736842" fill="#1F2937" stroke="#ffffff" stroke-width="3.8"/><text x="1709.8157894736842" y="319.2" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">14</text><circle cx="1939.8157894736842" cy="-10.18421052631579" r="22.63157894736842" fill="#0B1220" stroke="#ffffff" stroke-width="3.8"/><text x="1939.8157894736842" y="-0.8" font-size="26.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">15</text></svg>

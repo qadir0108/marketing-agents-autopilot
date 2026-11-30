@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-132.0 -342.0 3564.0 624.0" width="3564.0" height="624.0" font-family="Segoe UI, Arial, sans-serif"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dee2e6"/></pattern></defs><rect x="-132.0" y="-342.0" width="3564.0" height="624.0" fill="#F8FAFC"/><rect x="-132.0" y="-342.0" width="3564.0" height="624.0" fill="url(#dots)"/><path d="M330,33.333333333333336 C395.0,33.333333333333336 395.0,-150.0 460,-150.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M451,-155.0 L460,-150.0 L451,-145.0 z" fill="#8f99a8"/>
+<text x="336" y="28.333333333333336" font-size="11" fill="#5c6370">true</text>
+<path d="M330,66.66666666666667 C395.0,66.66666666666667 395.0,50.0 460,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M451,45.0 L460,50.0 L451,55.0 z" fill="#8f99a8"/>
+<text x="336" y="61.66666666666667" font-size="11" fill="#5c6370">false</text>
+<path d="M560,50.0 C625.0,50.0 625.0,50.0 690,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M681,45.0 L690,50.0 L681,55.0 z" fill="#8f99a8"/>
+<path d="M2400,50.0 C2465.0,50.0 2465.0,50.0 2530,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M2521,45.0 L2530,50.0 L2521,55.0 z" fill="#8f99a8"/>
+<path d="M2630,33.333333333333336 C2695.0,33.333333333333336 2695.0,-50.0 2760,-50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M2751,-55.0 L2760,-50.0 L2751,-45.0 z" fill="#8f99a8"/>
+<text x="2636" y="28.333333333333336" font-size="11" fill="#5c6370">true</text>
+<path d="M2630,66.66666666666667 C2925.0,66.66666666666667 2925.0,50.0 3220,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M3211,45.0 L3220,50.0 L3211,55.0 z" fill="#8f99a8"/>
+<text x="2636" y="61.66666666666667" font-size="11" fill="#5c6370">false</text>
+<path d="M2860,-50.0 C2925.0,-50.0 2925.0,-50.0 2990,-50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M2981,-55.0 L2990,-50.0 L2981,-45.0 z" fill="#8f99a8"/>
+<path d="M3090,-50.0 C3155.0,-50.0 3155.0,50.0 3220,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M3211,45.0 L3220,50.0 L3211,55.0 z" fill="#8f99a8"/>
+<path d="M100,50.0 C165.0,50.0 165.0,50.0 230,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M221,45.0 L230,50.0 L221,55.0 z" fill="#8f99a8"/>
+<path d="M790,50.0 C855.0,50.0 855.0,50.0 920,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M911,45.0 L920,50.0 L911,55.0 z" fill="#8f99a8"/>
+<path d="M1020,50.0 C1085.0,50.0 1085.0,50.0 1150,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1141,45.0 L1150,50.0 L1141,55.0 z" fill="#8f99a8"/>
+<path d="M1250,50.0 C1315.0,50.0 1315.0,50.0 1380,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1371,45.0 L1380,50.0 L1371,55.0 z" fill="#8f99a8"/>
+<path d="M1480,50.0 C1545.0,50.0 1545.0,50.0 1610,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1601,45.0 L1610,50.0 L1601,55.0 z" fill="#8f99a8"/>
+<path d="M1710,50.0 C1775.0,50.0 1775.0,50.0 1840,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M1831,45.0 L1840,50.0 L1831,55.0 z" fill="#8f99a8"/>
+<path d="M1940,50.0 C2005.0,50.0 2005.0,50.0 2070,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M2061,45.0 L2070,50.0 L2061,55.0 z" fill="#8f99a8"/>
+<path d="M2170,50.0 C2235.0,50.0 2235.0,50.0 2300,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M2291,45.0 L2300,50.0 L2291,55.0 z" fill="#8f99a8"/>
+<path d="M560,-150.0 C1890.0,-150.0 1890.0,50.0 3220,50.0" fill="none" stroke="#8f99a8" stroke-width="2"/>
+<path d="M3211,45.0 L3220,50.0 L3211,55.0 z" fill="#8f99a8"/>
+<rect x="0" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<path d="M2,40 L-14,50 L2,60" fill="#e8590c"/>
+<text x="50.0" y="57.0" font-size="19" font-weight="700" fill="#e8590c" text-anchor="middle">CRON</text>
+<text x="50.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Every 30 minutes</text>
+<rect x="230" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="280.0" y="57.0" font-size="19" font-weight="700" fill="#2f9e44" text-anchor="middle">IF</text>
+<text x="280.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Kill switch: agents</text>
+<text x="280.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">paused?</text>
+<rect x="460" y="-200" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="510.0" y="-143.0" font-size="19" font-weight="700" fill="#868e96" text-anchor="middle">NOOP</text>
+<text x="510.0" y="-78" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Paused: skip run</text>
+<rect x="460" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="510.0" y="57.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="510.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">CDP: active clients</text>
+<text x="510.0" y="141" font-size="11.5" fill="#6a737d" text-anchor="middle">GET CDP_API_URL</text>
+<rect x="690" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="740.0" y="57.0" font-size="15" font-weight="700" fill="#0c8599" text-anchor="middle">SPLIT</text>
+<text x="740.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">One item per client</text>
+<rect x="920" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="970.0" y="57.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="970.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">CDP: last lead per</text>
+<text x="970.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">source (72 h)</text>
+<text x="970.0" y="158" font-size="11.5" fill="#6a737d" text-anchor="middle">GET CDP_API_URL</text>
+<rect x="1150" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1200.0" y="57.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="1200.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Call tracking:</text>
+<text x="1200.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">calls per number</text>
+<text x="1200.0" y="156" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">(24 h)</text>
+<text x="1200.0" y="175" font-size="11.5" fill="#6a737d" text-anchor="middle">GET CALL_TRACKING_API_URL</text>
+<rect x="1380" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1430.0" y="57.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="1430.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">GA4: conversions</text>
+<text x="1430.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">today</text>
+<text x="1430.0" y="158" font-size="11.5" fill="#6a737d" text-anchor="middle">POST ANALYTICS_DATA_API_URL</text>
+<rect x="1610" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1660.0" y="57.0" font-size="19" font-weight="700" fill="#3b5bdb" text-anchor="middle">HTTP</text>
+<text x="1660.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Google Ads: clicks</text>
+<text x="1660.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">today</text>
+<text x="1660.0" y="158" font-size="11.5" fill="#6a737d" text-anchor="middle">POST GOOGLE_ADS_API_URL</text>
+<rect x="1840" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="1890.0" y="57.0" font-size="19" font-weight="700" fill="#f08c00" text-anchor="middle">{ }</text>
+<text x="1890.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Tracking rules</text>
+<rect x="2070" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="2120.0" y="57.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="2120.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Postgres: open</text>
+<text x="2120.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">incidents (client)</text>
+<rect x="2300" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="2350.0" y="57.0" font-size="19" font-weight="700" fill="#f08c00" text-anchor="middle">{ }</text>
+<text x="2350.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Persistence +</text>
+<text x="2350.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">dedupe + cooldown</text>
+<rect x="2530" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="2580.0" y="57.0" font-size="19" font-weight="700" fill="#2f9e44" text-anchor="middle">IF</text>
+<text x="2580.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">New incidents?</text>
+<rect x="2760" y="-100" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="2810.0" y="-43.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="2810.0" y="22" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Postgres: insert</text>
+<text x="2810.0" y="39" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">incident</text>
+<rect x="2990" y="-100" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="3040.0" y="-43.0" font-size="19" font-weight="700" fill="#e8590c" text-anchor="middle">SUB</text>
+<text x="3040.0" y="22" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Diagnose +</text>
+<text x="3040.0" y="39" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">recommend (agent)</text>
+<rect x="3220" y="0" width="100" height="100" rx="10" fill="#ffffff" stroke="#ADB5BD" stroke-width="2"/>
+<text x="3270.0" y="57.0" font-size="19" font-weight="700" fill="#1864ab" text-anchor="middle">PG</text>
+<text x="3270.0" y="122" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">Audit:</text>
+<text x="3270.0" y="139" font-size="14" font-weight="600" fill="#1f2328" text-anchor="middle">tracking_check</text><circle cx="-16.2" cy="-16.2" r="36.0" fill="#2563EB" stroke="#ffffff" stroke-width="6.0"/><text x="-16.2" y="-1.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text><circle cx="213.8" cy="-16.2" r="36.0" fill="#F59E0B" stroke="#ffffff" stroke-width="6.0"/><text x="213.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">2</text><circle cx="443.8" cy="-216.2" r="36.0" fill="#6B7280" stroke="#ffffff" stroke-width="6.0"/><text x="443.8" y="-201.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text><circle cx="443.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="443.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">4</text><circle cx="673.8" cy="-16.2" r="36.0" fill="#6B7280" stroke="#ffffff" stroke-width="6.0"/><text x="673.8" y="-1.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text><circle cx="903.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="903.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">6</text><circle cx="1133.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="1133.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">7</text><circle cx="1363.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="1363.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">8</text><circle cx="1593.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="1593.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">9</text><circle cx="1823.8" cy="-16.2" r="36.0" fill="#6B7280" stroke="#ffffff" stroke-width="6.0"/><text x="1823.8" y="-1.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">10</text><circle cx="2053.8" cy="-16.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="2053.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">11</text><circle cx="2283.8" cy="-16.2" r="36.0" fill="#F59E0B" stroke="#ffffff" stroke-width="6.0"/><text x="2283.8" y="-1.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">12</text><circle cx="2513.8" cy="-16.2" r="36.0" fill="#6B7280" stroke="#ffffff" stroke-width="6.0"/><text x="2513.8" y="-1.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">13</text><circle cx="2743.8" cy="-116.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="2743.8" y="-101.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">14</text><circle cx="2973.8" cy="-116.2" r="36.0" fill="#06B6D4" stroke="#ffffff" stroke-width="6.0"/><text x="2973.8" y="-101.3" font-size="41.4" font-weight="700" fill="#0B1220" text-anchor="middle">15</text><circle cx="3203.8" cy="-16.2" r="36.0" fill="#0B1220" stroke="#ffffff" stroke-width="6.0"/><text x="3203.8" y="-1.3" font-size="41.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">16</text></svg>

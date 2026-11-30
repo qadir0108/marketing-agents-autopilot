@@ -1,0 +1,640 @@
+{
+  "id": "MKATuning0000001",
+  "name": "Marketing Agents: 7 False-Alarm Feedback & Threshold Tuning",
+  "active": false,
+  "versionId": "66e19b48-872b-5bd0-887b-e69f59905f4c",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## False-alarm feedback & threshold tuning\nThe team marks each alert useful or false alarm from the dashboard or Slack in one click. Every Sunday, precision per rule and client is computed in code; noisy rules get a proposed threshold change, which Claude explains and two people approve before the threshold table changes (old versions are kept).",
+        "width": 900,
+        "height": 190
+      },
+      "id": "f3ac27c1-c45d-50ec-8099-57954fa087fd",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -640
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "marketing-agents/feedback",
+        "responseMode": "onReceived",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "e0162072-e76b-5065-8bad-fd328ca76208",
+      "name": "Feedback (dashboard / Slack)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -200
+      ],
+      "webhookId": "aa37ba6a-49cc-575b-a562-4e7ad65d2642"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a199a65-19f8-5fd7-bf19-54847156cd30",
+              "name": "incident_id",
+              "value": "={{ $json.body.incident_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0981287e-1806-5a89-be0e-a1d616eb19fb",
+              "name": "verdict",
+              "value": "={{ $json.body.verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "e8d1d922-24f3-53ba-8421-05b52d13352b",
+              "name": "user",
+              "value": "={{ $json.body.user }}",
+              "type": "string"
+            },
+            {
+              "id": "dddda2e1-61ef-5f06-a0c6-b7b101c2fdea",
+              "name": "case_ref",
+              "value": "={{ $json.body.incident_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "86fee0e5-9763-53a3-bd2c-8b0c5de77ee1",
+      "name": "Normalise feedback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO feedback (incident_id, verdict, user_name, created_at) VALUES ($1, $2, $3, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.incident_id, $json.verdict, $json.user] }}"
+        }
+      },
+      "id": "8f5ebc0d-0677-56eb-94ca-677c8e4a1caa",
+      "name": "Postgres: record feedback",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        460,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "f87c16e5-c230-5d28-bf37-c6f9f5b1c2be",
+      "name": "Sundays 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT i.client_id, i.rule, count(*) AS alerts, count(*) FILTER (WHERE fb.verdict = 'false_alarm') AS false_alarms, count(*) FILTER (WHERE fb.verdict = 'useful') AS useful, (SELECT row_to_json(t) FROM thresholds t WHERE t.client_id = i.client_id AND t.active) AS th FROM incidents i LEFT JOIN feedback fb ON fb.incident_id = i.id WHERE i.opened_at > now() - interval '28 days' GROUP BY i.client_id, i.rule",
+        "options": {}
+      },
+      "id": "dab5cb62-9023-52b8-9fd6-2bbe3d9672d1",
+      "name": "Postgres: precision by rule (28 d)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        230,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Noisy rule (precision < 60% over at least 5 alerts): loosen its threshold by 15%. Never touches critical rules.\nconst MAP = { spend_spike: 'spend_spike_pct', leads_drop_spend_holds: 'lead_drop_pct', cpl_jump: 'cpl_jump_pct' };\nconst out = [];\nfor (const r of $input.all().map(i => i.json)) {\n  const judged = Number(r.useful) + Number(r.false_alarms); if (judged < 5 || !MAP[r.rule]) continue;\n  const precision = Number(r.useful) / judged; if (precision >= 0.6) continue;\n  const key = MAP[r.rule], cur = Number(r.th?.[key] ?? { spend_spike_pct: 50, lead_drop_pct: 40, cpl_jump_pct: 60 }[key]);\n  out.push({ client_id: r.client_id, rule: r.rule, key, from: cur, to: Math.round(cur * 1.15), precision: +precision.toFixed(2), alerts: Number(r.alerts) });\n}\nreturn [{ json: { changes: out, any: out.length > 0, case_ref: 'tuning-' + new Date().toISOString().slice(0, 10) } }];"
+      },
+      "id": "f346da45-1b63-501a-8fa5-655ec0ee1171",
+      "name": "Propose threshold changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7fd00e2b-932b-5e78-9249-bb233fac3c1b",
+              "leftValue": "={{ $json.any }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "825bb304-3677-5b9b-9d23-9e3663d87338",
+      "name": "Any changes proposed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        690,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Explain these proposed alert-threshold changes for the performance team in plain English, one line each, with the precision that triggered them and the risk of missing real problems. Do not propose other changes.\n{{ JSON.stringify($json.changes) }}"
+      },
+      "id": "5d8e4669-930e-5727-af81-fe3d36522e91",
+      "name": "Explain proposed changes",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "c4217bcd-d3b9-5b2f-9a71-11aa5ed294f0",
+      "name": "Claude Haiku (explain)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-tuning",
+          "mode": "name"
+        },
+        "message": "=*Proposed alert threshold changes*\n{{ $json.text }}\nApprove to apply (old thresholds are kept as a version).",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Reject"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "35caa216-afbe-5c9e-aceb-53076525fc9b",
+      "name": "Gate: threshold change (maker)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1260,
+        120
+      ],
+      "webhookId": "4aa2619d-0ed2-58a5-a4cf-4334f1c1029d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c41877c7-7249-56bb-a253-4bb3e898daf7",
+              "leftValue": "={{ $json.data?.approved === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "954a95e9-7878-56ed-977f-0ec3ad85c94b",
+      "name": "Gate: threshold change (maker): approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1490,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-leads",
+          "mode": "name"
+        },
+        "message": "=*Second approval needed* (maker approved).\n*Proposed alert threshold changes*\n{{ $json.text }}\nApprove to apply (old thresholds are kept as a version).",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Reject"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "46d0eabb-b9a8-58df-9c17-e139558c2b0a",
+      "name": "Gate: threshold change (checker)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1720,
+        120
+      ],
+      "webhookId": "27bbeec4-2e06-5f67-a16f-91059efb3b6c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ae52956-e8b2-5047-917d-41119f9f8d04",
+              "leftValue": "={{ $json.data?.approved === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2c575170-d0cc-52a1-8872-d231698f78a5",
+      "name": "Gate: threshold change (checker): approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1950,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT apply_threshold_changes($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($('Propose threshold changes').item.json.changes)] }}"
+        }
+      },
+      "id": "df6f8918-cef1-5b70-ad8b-718d1588ac00",
+      "name": "Postgres: apply new thresholds (versioned)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2180,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-tuning",
+          "mode": "name"
+        },
+        "text": "=Thresholds updated for {{ $('Propose threshold changes').item.json.changes.length }} rule(s); previous versions kept.",
+        "otherOptions": {}
+      },
+      "id": "48ba1dea-1016-56de-b14c-347456726eca",
+      "name": "Slack: thresholds updated",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        2410,
+        40
+      ],
+      "webhookId": "4083812c-1cb9-57ee-b9b5-a06164ac1510"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#cmo-tuning",
+          "mode": "name"
+        },
+        "text": "=Proposed threshold changes were not approved; nothing changed.",
+        "otherOptions": {}
+      },
+      "id": "334894c6-106f-5722-a3b8-5f82071b82c3",
+      "name": "Slack: changes not approved",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        2180,
+        240
+      ],
+      "webhookId": "588d8322-1b45-50df-ae53-9a3cf2218fa1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audit_log (case_ref, stage, actor, detail, created_at) VALUES ($1, $2, $3, $4::jsonb, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.case_ref || $json.incident_id || $json.message_hash, 'threshold_tuning', 'automation', JSON.stringify($json.audit || {})] }}"
+        }
+      },
+      "id": "9c483831-a6b8-5aa6-8d74-ba3f5799f0c7",
+      "name": "Audit: tuning",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Claude Haiku (explain)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explain proposed changes",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: threshold change (maker)": {
+      "main": [
+        [
+          {
+            "node": "Gate: threshold change (maker): approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: threshold change (checker)": {
+      "main": [
+        [
+          {
+            "node": "Gate: threshold change (checker): approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: threshold change (maker): approved?": {
+      "main": [
+        [
+          {
+            "node": "Gate: threshold change (checker)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: changes not approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback (dashboard / Slack)": {
+      "main": [
+        [
+          {
+            "node": "Normalise feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise feedback": {
+      "main": [
+        [
+          {
+            "node": "Postgres: record feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: record feedback": {
+      "main": [
+        [
+          {
+            "node": "Audit: tuning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sundays 18:00": {
+      "main": [
+        [
+          {
+            "node": "Postgres: precision by rule (28 d)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: precision by rule (28 d)": {
+      "main": [
+        [
+          {
+            "node": "Propose threshold changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Propose threshold changes": {
+      "main": [
+        [
+          {
+            "node": "Any changes proposed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any changes proposed?": {
+      "main": [
+        [
+          {
+            "node": "Explain proposed changes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit: tuning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain proposed changes": {
+      "main": [
+        [
+          {
+            "node": "Gate: threshold change (maker)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gate: threshold change (checker): approved?": {
+      "main": [
+        [
+          {
+            "node": "Postgres: apply new thresholds (versioned)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: changes not approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: apply new thresholds (versioned)": {
+      "main": [
+        [
+          {
+            "node": "Slack: thresholds updated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: thresholds updated": {
+      "main": [
+        [
+          {
+            "node": "Audit: tuning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: changes not approved": {
+      "main": [
+        [
+          {
+            "node": "Audit: tuning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "MKAErrorHandler1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "Marketing Agents Autopilot"
+    }
+  ]
+}

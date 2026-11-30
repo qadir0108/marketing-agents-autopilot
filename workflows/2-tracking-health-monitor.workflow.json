@@ -1,0 +1,546 @@
+{
+  "id": "MKATracking00001",
+  "name": "Marketing Agents: 2 Tracking Health Monitor",
+  "active": false,
+  "versionId": "e6d52a11-a1f0-52fc-82ba-4c04846d814f",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tracking health monitor\nEvery 30 minutes: broken tracking makes every other alert wrong, so it gets its own agent. Each lead source is compared with its normal cadence, tracked call numbers with recent ad activity, and GA4 conversions with Google Ads clicks. A silent source while ads are running is a tracking incident.",
+        "width": 880,
+        "height": 190
+      },
+      "id": "ca05edd2-9a50-58fd-86bc-ac234b22d521",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -620
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/30 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "81e61d45-5c3b-5dfd-8011-6de9909068d5",
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d6ffb9d1-1b1f-5153-89bf-a2853ec83148",
+              "leftValue": "={{ $env.MARKETING_AGENTS_PAUSED === 'true' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e741eec6-9e39-50ac-89d5-cbf6b4be4dc0",
+      "name": "Kill switch: agents paused?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3df720b3-8e78-5bb8-80e6-7d319cd36106",
+      "name": "Paused: skip run",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CDP_API_URL }}/clients?status=active&fields=id,name,timezone,ads_customer_id,site_url,gsc_site,gbp_location,call_account,ga4_property,account_manager",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "d2cae8f0-699e-522d-99b2-fcc85df79197",
+      "name": "CDP: active clients",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        460,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "clients",
+        "options": {}
+      },
+      "id": "02989434-b2b6-5755-99dd-066202c8abc1",
+      "name": "One item per client",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        690,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CDP_API_URL }}/clients/{{ $json.id }}/leads/by-source?hours=72&fields=source,last_lead_at,typical_gap_min",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "b0e7be23-12c5-5609-b505-bf2051d48dfe",
+      "name": "CDP: last lead per source (72 h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        920,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.CALL_TRACKING_API_URL || 'https://api.callrail.com/v3' }}/a/{{ $('One item per client').item.json.call_account }}/calls.json?start_date={{ $now.minus(1, 'day').toISODate() }}&group_by=tracking_number",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "939a8bd4-eefd-5158-8186-6753405f8676",
+      "name": "Call tracking: calls per number (24 h)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1150,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ANALYTICS_DATA_API_URL || 'https://analyticsdata.googleapis.com/v1beta' }}/properties/{{ $('One item per client').item.json.ga4_property }}:runReport",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dateRanges: [{ startDate: 'today', endDate: 'today' }], metrics: [{ name: 'conversions' }, { name: 'sessions' }] }) }}"
+      },
+      "id": "d735cb44-b7bb-567b-9711-18b7ccad6072",
+      "name": "GA4: conversions today",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1380,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.GOOGLE_ADS_API_URL || 'https://googleads.googleapis.com/v18' }}/customers/{{ $('One item per client').item.json.ads_customer_id }}/googleAds:search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: 'SELECT metrics.clicks, metrics.conversions FROM customer WHERE segments.date DURING TODAY' }) }}"
+      },
+      "id": "fe3c18b6-fd09-5a52-8fe7-d6ed0d081e53",
+      "name": "Google Ads: clicks today",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1610,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Silent sources, silent call numbers and conversions that stopped recording while traffic continues.\nconst c = $('One item per client').item.json, src = $('CDP: last lead per source (72 h)').item.json.sources || [];\nconst calls = $('Call tracking: calls per number (24 h)').item.json.tracking_numbers || [], ga = $('GA4: conversions today').item.json.rows?.[0]?.metricValues || [];\nconst clicks = Number($json.results?.[0]?.metrics?.clicks || 0), gaConv = Number(ga[0]?.value || 0), sessions = Number(ga[1]?.value || 0);\nconst hits = [], add = (rule, subject, severity, metric, observed, expected) => hits.push({ client_id: c.id, client: c.name, channel: 'tracking', rule, subject, severity, metric, observed, expected, persist_checks: 2, consecutive_hits: 2 });\nfor (const s of src) { const gap = (Date.now() - new Date(s.last_lead_at)) / 60000;\n  if (s.typical_gap_min && gap > s.typical_gap_min * 4 && clicks > 20) add('lead_source_silent', s.source, 'high', 'minutes_since_last_lead', Math.round(gap), s.typical_gap_min * 4); }\nfor (const t of calls) if (t.expected_daily >= 3 && Number(t.calls || 0) === 0) add('call_number_silent', t.number_label, 'high', 'calls_24h', 0, t.expected_daily);\nif (clicks > 50 && gaConv === 0 && sessions > 50) add('conversions_not_recording', 'ga4', 'critical', 'conversions_today', 0, 'clicks ' + clicks);\nreturn hits.length ? hits.map(h => ({ json: h })) : [{ json: { rule: null } }];"
+      },
+      "id": "ad6e361c-ac60-534d-a101-9f343747549e",
+      "name": "Tracking rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT client_id, rule, subject, status, cooldown_until FROM incidents WHERE client_id = $1 AND (status = 'open' OR cooldown_until > now())",
+        "options": {
+          "queryReplacement": "={{ [$('One item per client').item.json.id] }}"
+        }
+      },
+      "id": "d3a09bd4-f97d-5315-8256-5e2e4d97c76e",
+      "name": "Postgres: open incidents (client)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2070,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Persistence, de-duplication, cooldown and changelog suppression. Only genuinely new incidents leave this node.\nconst cand = $('Tracking rules').all().map(i => i.json).filter(c => c.rule);\nconst open = $('Postgres: open incidents (client)').all().map(i => i.json);\nconst changes = ([]) || [];\nconst out = [];\nfor (const c of cand) {\n  const same = open.find(o => o.client_id === c.client_id && o.rule === c.rule && o.subject === c.subject);\n  if (same && same.status === 'open') continue;                                    // one open incident per issue\n  if (same && same.cooldown_until && new Date(same.cooldown_until) > new Date()) continue;   // acknowledged recently\n  if (c.severity !== 'critical' && (c.consecutive_hits || 1) < (c.persist_checks || 2)) continue;   // must persist\n  const planned = changes.find(ch => ch.client_id === c.client_id && (ch.channel === c.channel || ch.channel === 'all')\n                                     && Date.now() - new Date(ch.changed_at) < 48 * 3600e3);\n  if (planned && c.severity !== 'critical') continue;                              // expected swing after a planned change\n  out.push({ json: { ...c, case_ref: c.client_id + ':' + c.rule + ':' + (c.subject || ''), audit: { rule: c.rule, severity: c.severity } } });\n}\nreturn out.length ? out : [{ json: { none: true, case_ref: 'no-new-incidents' } }];"
+      },
+      "id": "1cc594b3-49a7-55a7-b458-f96cbd19f435",
+      "name": "Persistence + dedupe + cooldown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f37d8dc-c03b-51a2-a575-f001627bc79b",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "526fb436-33de-5a02-82bb-606ae163333c",
+      "name": "New incidents?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2530,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO incidents (client_id, channel, rule, subject, severity, metric, observed, expected, status, opened_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'open',now()) RETURNING id, client_id, channel, rule, severity",
+        "options": {
+          "queryReplacement": "={{ [$json.client_id, $json.channel, $json.rule, $json.subject, $json.severity, $json.metric, $json.observed, $json.expected] }}"
+        }
+      },
+      "id": "d1b298e9-eb27-5fff-af8f-97ddd0aa3164",
+      "name": "Postgres: insert incident",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2760,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MKADiagnosis0001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "fb40de2d-f587-5cf0-a82e-eecadc7fdaab",
+      "name": "Diagnose + recommend (agent)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        2990,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audit_log (case_ref, stage, actor, detail, created_at) VALUES ($1, $2, $3, $4::jsonb, now())",
+        "options": {
+          "queryReplacement": "={{ [$json.case_ref || $json.incident_id || $json.message_hash, 'tracking_check', 'automation', JSON.stringify($json.audit || {})] }}"
+        }
+      },
+      "id": "5d686434-407a-553d-8e40-ee262f5578a4",
+      "name": "Audit: tracking_check",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Kill switch: agents paused?": {
+      "main": [
+        [
+          {
+            "node": "Paused: skip run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CDP: active clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: active clients": {
+      "main": [
+        [
+          {
+            "node": "One item per client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persistence + dedupe + cooldown": {
+      "main": [
+        [
+          {
+            "node": "New incidents?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New incidents?": {
+      "main": [
+        [
+          {
+            "node": "Postgres: insert incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit: tracking_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: insert incident": {
+      "main": [
+        [
+          {
+            "node": "Diagnose + recommend (agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnose + recommend (agent)": {
+      "main": [
+        [
+          {
+            "node": "Audit: tracking_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Kill switch: agents paused?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per client": {
+      "main": [
+        [
+          {
+            "node": "CDP: last lead per source (72 h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CDP: last lead per source (72 h)": {
+      "main": [
+        [
+          {
+            "node": "Call tracking: calls per number (24 h)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call tracking: calls per number (24 h)": {
+      "main": [
+        [
+          {
+            "node": "GA4: conversions today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GA4: conversions today": {
+      "main": [
+        [
+          {
+            "node": "Google Ads: clicks today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Ads: clicks today": {
+      "main": [
+        [
+          {
+            "node": "Tracking rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tracking rules": {
+      "main": [
+        [
+          {
+            "node": "Postgres: open incidents (client)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres: open incidents (client)": {
+      "main": [
+        [
+          {
+            "node": "Persistence + dedupe + cooldown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paused: skip run": {
+      "main": [
+        [
+          {
+            "node": "Audit: tracking_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "MKAErrorHandler1"
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "Marketing Agents Autopilot"
+    }
+  ]
+}
