@@ -42,3 +42,14 @@ python tools/build_doc.py            # docs/*.pdf via headless Chrome; diagrams 
 Import into n8n with `n8n import:workflow`. Set `CDP_API_URL`, `GOOGLE_ADS_API_URL`, `SEARCH_CONSOLE_API_URL`, `GBP_API_URL`, `ANALYTICS_DATA_API_URL`, `CALL_TRACKING_API_URL`, `RANK_TRACKER_API_URL` and `MAX_DATA_AGE_MIN`, plus credentials for the client data platform, Google (Ads, Search Console, GA4, Business Profile), call tracking, rank tracker, Slack, Postgres and Anthropic. Workflows import inactive.
 
 Reference design by Kamran Qadir. MIT licence.
+
+---
+
+## About the author
+
+**Kamran Qadir** is a software, AI and data consultant and the founder of [Transynq](https://transynq.io), a transport management system.
+
+- [Business process automation with n8n and AI](https://kamranqadir.com/consulting/ai-automation/business-process-automation)
+- [MCP server development](https://kamranqadir.com/consulting/ai-automation/mcp-server-development)
+
+[kamranqadir.com](https://kamranqadir.com) · [More repositories](https://qadir0108.github.io/open-source/) · [LinkedIn](https://www.linkedin.com/in/kamranqadir)
