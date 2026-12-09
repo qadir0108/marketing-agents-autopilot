@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this design, please cite it as below."
+title: "Marketing Agents Autopilot: n8n and Claude monitoring agents for a fractional CMO agency"
+abstract: "A reference design of 8 n8n workflows (127 nodes) that monitor client marketing channels (Google Ads, CRM lead flow, tracking, Search Console, Google Business Profile, website and forms), alert on real problems and have Claude diagnose each incident. Rules decide, the model explains and people approve every change."
+type: software
+license: MIT
+version: 1.0.0
+date-released: "2026-11-30"
+url: "https://kamranqadir.com/consulting/ai-automation/business-process-automation"
+repository-code: "https://github.com/qadir0108/marketing-agents-autopilot"
+keywords:
+  - n8n
+  - claude
+  - ai agents
+  - marketing automation
+  - google ads
+  - monitoring
+  - fractional cmo
+  - transynq
+authors:
+  - family-names: Qadir
+    given-names: Kamran
+    website: "https://kamranqadir.com"
